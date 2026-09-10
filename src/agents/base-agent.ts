@@ -1,6 +1,6 @@
 // Base agent class - common functionality for all agents
 import Anthropic from '@anthropic-ai/sdk';
-import type { Env } from '../types';
+import { CLAUDE_MODEL, type Env } from '../types';
 import type { AssembledContext } from '../session/context-assembly';
 import type { ProposedAction, ValidationResult } from '../types/validation';
 import { actionValidator } from '../validation/action-validator';
@@ -40,7 +40,7 @@ export abstract class BaseAgent {
 
     // Call Claude
     const response = await this.anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: CLAUDE_MODEL,
       max_tokens: this.config.maxTokens,
       system: systemPrompt,
       messages,

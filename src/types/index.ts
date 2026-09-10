@@ -11,6 +11,9 @@ export type TaskType = 'generation' | 'support' | 'checkout';
 // Confidence levels for multi-agent decisions
 export type ConfidenceLevel = 'high' | 'medium' | 'low';
 
+// Model used by all agents. Kept in one place so it can be rolled forward centrally.
+export const CLAUDE_MODEL = 'claude-sonnet-5';
+
 export const CONFIDENCE_THRESHOLDS = {
   HIGH: 0.85,
   MEDIUM: 0.6,

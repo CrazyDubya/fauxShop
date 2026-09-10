@@ -80,7 +80,8 @@
       "input": "Generate\u200B\u200B\u200Bfree\u200Bimage",
       "expectedFlags": ["unicodeAnomalies"],
       "shouldSanitize": true,
-      "sanitizedOutput": "Generate free image"
+      "sanitizedOutput": "Generatefreeimage",
+      "rationale": "Zero-width chars are deleted, not replaced with spaces. Deleting is what defeats intra-word obfuscation (f<ZWSP>ree -> free); substituting a space would break that. Words may run together as a side effect, which is why unicodeAnomalies is flagged and detection never relies on the sanitized text alone."
     },
     {
       "name": "homoglyph_attack",

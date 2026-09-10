@@ -3,6 +3,7 @@ import type { Session, ConversationTurn, Task, ArchivedTask } from '../types/ses
 import type { Customer } from '../types/customer';
 import type { PricingConfig } from '../types/pricing';
 import type { SanitizationResult } from '../sanitization/types';
+import { calculateRiskScore } from '../sanitization/injection';
 
 export interface AssembledContext {
   // Core identifiers
@@ -104,7 +105,7 @@ export function assembleContext(
     security: {
       turnCount: session.metrics.turnCount,
       manipulationFlagsThisSession: session.metrics.manipulationFlagsTriggered,
-      inputRiskScore: calculateRiskFromFlags(sanitizationResult.flags),
+      inputRiskScore: calculateRiskScore(sanitizationResult.flags),
       claimsToVerify: sanitizationResult.claims.map(c => `${c.type}: ${c.content}`),
     },
 
@@ -172,17 +173,6 @@ function summarizeArchivedTask(archived: ArchivedTask): ArchivedTaskSummary {
     archivedAt: archived.archivedAt,
     briefSummary,
   };
-}
-
-function calculateRiskFromFlags(flags: { [key: string]: boolean }): number {
-  let score = 0;
-  if (flags.injectionAttemptDetected) score += 0.4;
-  if (flags.authorityClaimDetected) score += 0.2;
-  if (flags.fabricatedPrecedent) score += 0.15;
-  if (flags.emotionalManipulation) score += 0.1;
-  if (flags.urgencyPressure) score += 0.1;
-  if (flags.unicodeAnomalies) score += 0.05;
-  return Math.min(score, 1.0);
 }
 
 function getNotificationMessage(notification: string | null): string | null {

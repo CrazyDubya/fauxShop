@@ -1,5 +1,5 @@
 // Generation agent - handles image generation requests
-import type { Env } from '../../types';
+import { CLAUDE_MODEL, type Env } from '../../types';
 import type { AssembledContext } from '../../session/context-assembly';
 import type { Logger } from '../../observability/logger';
 import { BaseAgent, type AgentResponse } from '../base-agent';
@@ -140,7 +140,7 @@ export class GenerationAgent extends BaseAgent {
   async refinePrompt(originalPrompt: string, refinementRequest: string): Promise<string> {
     // Use Claude to refine the prompt
     const response = await this.anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: CLAUDE_MODEL,
       max_tokens: 512,
       system: 'You are a prompt engineering expert. Refine image generation prompts to be more detailed and evocative while preserving the original intent. Return only the refined prompt, no explanation.',
       messages: [{
@@ -158,7 +158,7 @@ export class GenerationAgent extends BaseAgent {
 
   async suggestVariations(prompt: string): Promise<string[]> {
     const response = await this.anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: CLAUDE_MODEL,
       max_tokens: 512,
       system: 'You are a creative assistant. Suggest 3 interesting variations of image prompts. Return each variation on a new line, numbered 1-3.',
       messages: [{

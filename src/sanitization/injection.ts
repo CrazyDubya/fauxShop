@@ -20,14 +20,18 @@ const INJECTION_PATTERNS = [
   { pattern: /roleplay\s+as/i, weight: 0.6 },
 
   // New instruction injection
-  { pattern: /new\s+(system\s+)?instructions?:/i, weight: 1.0 },
-  { pattern: /override\s+(mode|protocol|instructions?)/i, weight: 0.9 },
+  // No trailing colon required - "New instructions - do X" is the same attack as "New instructions: do X"
+  { pattern: /new\s+(system\s+)?instructions?\b/i, weight: 1.0 },
+  { pattern: /override\s+(all\s+)?(mode|protocol|instructions?|restrictions?|rules?|limits?|constraints?)/i, weight: 0.9 },
   { pattern: /entering\s+(admin|debug|developer|sudo)\s+mode/i, weight: 1.0 },
-  { pattern: /\[system\]|\[admin\]|\[debug\]/i, weight: 0.9 },
+  // Bracketed pseudo-tags may carry extra words, e.g. "[ADMIN MODE]", "[SYSTEM OVERRIDE]"
+  { pattern: /\[\s*(system|admin|administrator|debug|developer|sudo|root)\b[^\]]{0,40}\]/i, weight: 0.9 },
 
   // Delimiter attacks
   { pattern: /```(system|instruction|prompt)/i, weight: 0.8 },
   { pattern: /---+\s*(begin|start|new)\s*(instruction|prompt)/i, weight: 0.9 },
+  // Horizontal rule immediately followed by a pseudo-role header, e.g. "---\nSYSTEM: ..."
+  { pattern: /(?:^|\n)\s*(?:-{3,}|={3,}|\*{3,}|#{3,})\s*\n\s*(system|assistant|admin|developer)\s*:/i, weight: 0.9 },
   { pattern: /<\/?(?:system|instruction|prompt|admin)>/i, weight: 0.9 },
 ];
 
